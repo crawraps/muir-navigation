@@ -1,0 +1,11 @@
+node_modules/
+lib/
+*.tgz
+*.tsbuildinfo
+.DS_Store
+.superpowers/
+
+# Native
+android/build/
+android/generated/
+.gradle/

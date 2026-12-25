@@ -43,8 +43,8 @@ type StackOptions = {
 }
 
 type StackProps = {
-  /** Changes to the default motion. */
-  motion?: DeepPartial<NavigationMotion>
+  /** Changes to the default motion; a timing is replaced whole. */
+  motion?: MotionOverrides
   /** `system` follows the device: a crossfade without a preview when motion is reduced. */
   motionStrength?: 'system' | 'full' | 'reduced' | 'none'
   /** Draws modal routes. Without it they open as cards. */
@@ -88,7 +88,9 @@ function useExitGuard(onExit: (leave: () => void) => void): void
 - A push finishes any running animation at once. A popped screen stays drawn until its animation ends.
 - A screen held by the router's `usePreventRemove` shows no preview, and back runs its callback.
 - Covered screens stay mounted and keep their state. **Their effects keep running**; use the router's `useFocusEffect` for what must pause.
-- All motion is one value from 0 to 1 per transition, moved by a timing or by the finger.
+- All motion is one value from 0 to 1 per transition, moved by a timing or by the finger. Letting go adds a second one, from where the finger was to the end.
+- Screens draw their own background, for example through the router's `screenLayout`. The stack has no colours.
+- Back stays with the library while screens change, so a gesture is never cut off by a render.
 
 ## The back gesture
 
