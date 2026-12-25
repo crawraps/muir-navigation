@@ -1,4 +1,4 @@
-# react-native-muir-navigation
+# @muir/navigation
 
 A stack and tabs for Expo Router with Reanimated transitions that follow your finger when going back, including Android's back gesture.
 
