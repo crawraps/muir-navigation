@@ -2,7 +2,7 @@ import { use, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cancelAnimation } from 'react-native-reanimated'
 import { type Scrub, useBackController } from '../../back'
 import { type MotionLevel, type NavigationMotion, runToEnd } from '../../motion'
-import { finishTransition, firstStack, nextStack, startPreview } from '../lib/next-stack'
+import { commitPreview, finishTransition, firstStack, nextStack, startPreview } from '../lib/next-stack'
 import { StackScopeContext } from './stack-scope'
 import type { StackRoute, StackState, Transition } from './types'
 
@@ -41,6 +41,12 @@ export function useStack({ routes, motion, level, pop, isGuarded }: StackModel):
     runToEnd(progress, timing, () => finish(transition.id))
     return () => cancelAnimation(progress)
   }, [transition])
+
+  /** For the end of a gesture, which began some renders ago. */
+  const latestIsGuarded = useRef(isGuarded)
+  useLayoutEffect(() => {
+    latestIsGuarded.current = isGuarded
+  })
 
   const controller = useBackController()
   const { depth, active } = use(StackScopeContext)
@@ -82,7 +88,12 @@ export function useStack({ routes, motion, level, pop, isGuarded }: StackModel):
       commit() {
         // Another screen has come under the finger
         if (isReplaced()) return
-        end('commit')
+        if (latestIsGuarded.current(started.top)) end('cancel')
+        else {
+          end('commit')
+          setStack(current => commitPreview(current, started.id))
+        }
+        // A guard hears of it here
         pop(started.top)
       },
       cancel() {

@@ -34,6 +34,12 @@ function Guarded() {
   return <Text>guarded</Text>
 }
 
+function Form() {
+  const [isChanged, setChanged] = useState(false)
+  usePreventRemove(isChanged, onPrevented)
+  return <Text onPress={() => setChanged(true)}>form</Text>
+}
+
 let app: Awaited<ReturnType<typeof renderRouter>>
 
 async function show(props: Omit<StackProps, 'children'> = {}) {
@@ -47,6 +53,7 @@ async function show(props: Omit<StackProps, 'children'> = {}) {
     second: () => <Text>second</Text>,
     third: () => <Text>third</Text>,
     guarded: Guarded,
+    form: Form,
     'nested/_layout': () => <Stack />,
     'nested/index': () => <Text>outer nested</Text>,
     'nested/inner': () => <Text>inner nested</Text>,
@@ -208,6 +215,40 @@ describe('back gesture', () => {
     await settle()
     expect(app.getPathname()).toBe('/third')
     expect(lookOf('third')).toEqual(rest)
+  })
+
+  it.each(['cancel', 'finish'] as const)('lets a screen go that the app closed under the finger, on %s', async end => {
+    await show()
+    await push('/second')
+    await settle()
+    await push('/third')
+    await settle()
+    await finger.start()
+    await drag(0.5)
+    await act(async () => router.back())
+    await settle()
+    expect(find('third')).toBeNull()
+    await finger[end]()
+    expect(find('third')).toBeNull()
+    await settle()
+    expect(app.getPathname()).toBe('/second')
+    expect(lookOf('second')).toEqual(rest)
+  })
+
+  it('returns to rest when the screen became guarded under the finger', async () => {
+    await show()
+    await push('/form')
+    await settle()
+    await finger.start()
+    await drag(0.5)
+    await fireEvent.press(screen.getByText('form'))
+    await finger.finish()
+    expect(onPrevented).toHaveBeenCalledTimes(1)
+    await wait(60)
+    expect(lookOf('form').opacity).toBe(1)
+    await settle()
+    expect(app.getPathname()).toBe('/form')
+    expect(lookOf('form')).toEqual(rest)
   })
 
   it('draws nothing on a guarded screen, whose callback back runs', async () => {

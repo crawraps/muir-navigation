@@ -29,6 +29,8 @@ export type Transition = {
   top: string
   below: string
   edge: BackEdge
+  /** The gesture of this preview finished, so the pop that follows is its own. */
+  committed: boolean
   values: TransitionValues
 }
 

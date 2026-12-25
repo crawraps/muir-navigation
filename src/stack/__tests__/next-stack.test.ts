@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals'
-import { finishTransition, firstStack, nextStack, startPreview } from '../lib/next-stack'
+import { commitPreview, finishTransition, firstStack, nextStack, startPreview } from '../lib/next-stack'
 
 const show = (...keys: string[]) => firstStack(keys)
 
@@ -50,10 +50,20 @@ describe('preview', () => {
   it('carries on into the pop it previewed', () => {
     const previewing = startPreview(show('a', 'b'), 'left')
     expect(previewing.transition).toMatchObject({ kind: 'preview', top: 'b', below: 'a', edge: 'left' })
-    const popped = nextStack(previewing, ['a'])
-    expect(popped.transition).toBe(previewing.transition)
+    const committed = commitPreview(previewing, previewing.transition!.id)
+    const popped = nextStack(committed, ['a'])
+    expect(popped.transition).toBe(committed.transition)
+    expect(popped.transition).toMatchObject({ kind: 'preview', id: previewing.transition!.id })
     expect(popped.drawn).toEqual(['a', 'b'])
     expect(finishTransition(popped, previewing.transition!.id).drawn).toEqual(['a'])
+  })
+
+  it('gives way to a pop that is not its own', () => {
+    const previewing = startPreview(show('a', 'b'), 'left')
+    const popped = nextStack(previewing, ['a'])
+    expect(popped.transition).toMatchObject({ kind: 'pop', top: 'b', below: 'a' })
+    // The gesture ends too late to change anything
+    expect(commitPreview(popped, previewing.transition!.id)).toBe(popped)
   })
 
   it('gives way to a push', () => {
