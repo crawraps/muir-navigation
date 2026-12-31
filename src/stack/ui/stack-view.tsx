@@ -1,6 +1,7 @@
 import { type ReactNode, use, useLayoutEffect, useMemo, useRef } from 'react'
 import { StyleSheet } from 'react-native'
 import { ScreenContainer } from 'react-native-screens'
+import { splitRoutes, useModalSession } from '../../modal'
 import { type MotionOverrides, type MotionStrength, mergeMotion, useMotionLevel } from '../../motion'
 import { StackScopeContext } from '../../shared/scope'
 import type { StackRoute } from '../model/types'
@@ -17,14 +18,32 @@ export type StackMotionProps = {
 export type StackViewProps = StackMotionProps & {
   /** The screens, the visible one last. */
   routes: readonly StackRoute[]
-  pop(key: string): void
+  /** Goes back from the screen with this key, by one screen or more. */
+  pop(key: string, count?: number): void
   isGuarded(key: string): boolean
+  /** Prepares the content of a screen to be drawn outside of the stack. */
+  carry?(content: ReactNode): ReactNode
 }
 
 /** Draws a stack of screens. It knows nothing of the router. */
-export function StackView({ routes, pop, isGuarded, motion: overrides, motionStrength = 'system' }: StackViewProps) {
+export function StackView({ routes: all, pop, isGuarded, carry = content => content, motion: overrides, motionStrength = 'system' }: StackViewProps) {
   const motion = useMemo(() => mergeMotion(overrides), [overrides])
   const level = useMotionLevel(motionStrength)
+  const { cards, modals } = splitRoutes(all)
+  const top = modals.at(-1)
+  const isInFrame = useModalSession(
+    top
+      ? {
+          routes: modals.map(({ key, options, render }) => ({ key, keep: options.keep !== false, content: carry(render()) })),
+          guarded: modals.some(({ key }) => isGuarded(key)),
+          motion,
+          level,
+          pop: () => pop(top.key),
+          popAll: () => pop(top.key, modals.length),
+        }
+      : null,
+  )
+  const routes = isInFrame ? cards : all
   const { drawn, keys, transition } = useStack({ routes, motion, level, pop, isGuarded })
   const scope = use(StackScopeContext)
 
@@ -54,7 +73,7 @@ export function StackView({ routes, pop, isGuarded, motion: overrides, motionStr
             place={place ?? 'top'}
             transition={place && transition}
           >
-            <StackScopeContext value={{ depth: scope.depth + 1, active: scope.active && isCurrent }}>
+            <StackScopeContext value={{ layer: scope.layer, depth: scope.depth + 1, active: scope.active && isCurrent }}>
               {isMounted && (rendered.get(key) ?? contents.current.get(key))}
             </StackScopeContext>
           </Card>

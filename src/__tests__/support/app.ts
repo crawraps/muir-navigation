@@ -5,7 +5,7 @@ import { getAnimatedStyle } from 'react-native-reanimated'
 import { finger } from './native-back'
 
 type Instance = NonNullable<ReturnType<typeof screen.queryByText>>
-type Style = { opacity: number; transform: Array<Record<string, number>> }
+type Style = { opacity: number; transform?: Array<Record<string, number>> }
 
 export const push = (href: string) => act(async () => router.push(href))
 export const wait = (ms: number) =>
@@ -28,7 +28,7 @@ export function lookOf(text: string | RegExp) {
   while (instance && !('jestAnimatedStyle' in instance.props)) instance = instance.parent
   if (!instance) throw new Error(`No screen shows ${text}`)
   // Typed for the web, where it does nothing
-  const { opacity, transform } = (getAnimatedStyle as unknown as (component: Instance) => Style)(instance)
+  const { opacity, transform = [] } = (getAnimatedStyle as unknown as (component: Instance) => Style)(instance)
   const { translateX, translateY, scale } = Object.assign({}, ...transform) as Record<string, number>
   return { x: translateX, y: translateY, scale, opacity }
 }

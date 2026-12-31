@@ -30,7 +30,7 @@ export function TabsView({ routes, activeKey, tabs, canGoBack, back, layout: Lay
   const transition = useTabSwitch(activeKey, order, motion, level)
 
   const controller = useBackController()
-  const { depth, active } = use(StackScopeContext)
+  const { layer, depth, active } = use(StackScopeContext)
   const id = useId()
   useLayoutEffect(() => () => controller?.remove(id), [controller, id])
   // Again after every render, so that back always sees the tabs as they are
@@ -47,7 +47,7 @@ export function TabsView({ routes, activeKey, tabs, canGoBack, back, layout: Lay
             const place = key === transition?.from ? 'from' : key === transition?.to ? 'to' : null
             return (
               <TabCard current={isCurrent} key={key} level={level} motion={motion} place={place ?? 'to'} transition={place && transition}>
-                <StackScopeContext value={{ depth: depth + 1, active: active && isCurrent }}>{render()}</StackScopeContext>
+                <StackScopeContext value={{ layer, depth: depth + 1, active: active && isCurrent }}>{render()}</StackScopeContext>
               </TabCard>
             )
           })}

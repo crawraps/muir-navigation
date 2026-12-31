@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useState } from 'react'
 import { Platform } from 'react-native'
+import { createModalRegistry, ModalRegistryContext } from '../../shared/modals'
 import { BackContext } from '../model/back-context'
 import { createBackController } from '../model/back-controller'
 import type { BackTarget } from '../model/types'
@@ -17,8 +18,13 @@ const NO_TARGETS: readonly BackTarget[] = []
 /** Brings back to the screens inside, with a preview that follows the finger. Put one around the outermost navigator. */
 export function BackProvider({ targets = NO_TARGETS, children }: BackProviderProps) {
   const [controller] = useState(createBackController)
+  const [modals] = useState(createModalRegistry)
   useLayoutEffect(() => controller.setTargets(targets), [controller, targets])
   useNativeBack(controller)
 
-  return <BackContext value={controller}>{Platform.OS === 'ios' ? <EdgePan controller={controller}>{children}</EdgePan> : children}</BackContext>
+  return (
+    <BackContext value={controller}>
+      <ModalRegistryContext value={modals}>{Platform.OS === 'ios' ? <EdgePan controller={controller}>{children}</EdgePan> : children}</ModalRegistryContext>
+    </BackContext>
+  )
 }

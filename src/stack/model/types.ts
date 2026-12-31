@@ -3,6 +3,11 @@ import type { SharedValue } from 'react-native-reanimated'
 import type { BackEdge } from '../../motion'
 
 export type StackOptions = {
+  /**
+   * `modal` draws the screen, and those pushed from it, in the frame of a `ModalOutlet`. Without an outlet, or with
+   * nothing under it, the screen is a card. Defaults to `card`.
+   */
+  presentation?: 'card' | 'modal'
   /** `false` lets go of the screen's content, and so its state, while it is covered. Defaults to `true`. */
   keep?: boolean
   /** `false` turns off the preview of the back gesture on this screen; going back still works. */
