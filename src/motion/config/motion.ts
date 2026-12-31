@@ -2,6 +2,7 @@ import type { NavigationMotion } from '../model/types'
 
 /** The default motion. */
 export const motion: NavigationMotion = {
+  tab: { timing: { duration: 135, curve: [0.2, 0, 0, 1] }, distance: 30, fade: 0.6 },
   slide: { distance: 30, fade: 0.65 },
   push: { timing: { duration: 200, curve: [0, 0.45, 0.42, 1] } },
   pop: { timing: { duration: 165, curve: [0.8, 0, 1, 0.78] } },

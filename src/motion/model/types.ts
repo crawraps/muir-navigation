@@ -6,6 +6,14 @@ export type Timing = { duration: number; curve: Curve } | { spring: { bounce: nu
 
 /** Every value of the motion, in density-independent pixels, milliseconds and scale factors. */
 export type NavigationMotion = {
+  /** Switching tabs: the old one fades out, then the new one fades in. */
+  tab: {
+    timing: Timing
+    /** How far both tabs move, away from the one that opens. */
+    distance: number
+    /** The share of the switch over which the old tab fades out; the new one fades in over the rest. */
+    fade: number
+  }
   /** The top screen of a push or a pop: it comes from below and fades. */
   slide: {
     distance: number
@@ -46,6 +54,9 @@ export type BackEdge = 'left' | 'right'
 
 /** The look of one screen at one moment. */
 export type Frame = { x: number; y: number; scale: number; opacity: number }
+
+/** The look of both tabs of a switch. */
+export type TabFrames = { from: Frame; to: Frame }
 
 /** The look of both screens of a transition. */
 export type Frames = { top: Frame; below: Frame }

@@ -1,4 +1,4 @@
-import type { BackEdge, Frame, Frames, NavigationMotion } from '../model/types'
+import type { BackEdge, Frame, Frames, NavigationMotion, TabFrames } from '../model/types'
 
 export const REST: Frame = { x: 0, y: 0, scale: 1, opacity: 1 }
 
@@ -62,6 +62,18 @@ export function cancelFrames(motion: NavigationMotion): Frames {
 export function reducedFrames(cover: number): Frames {
   'worklet'
   return { top: { ...REST, opacity: cover }, below: REST }
+}
+
+/** Both tabs of a switch. `forward` brings the new one in from the right. */
+export function tabFrames(progress: number, forward: boolean, motion: NavigationMotion): TabFrames {
+  'worklet'
+  const { distance, fade } = motion.tab
+  const shift = forward ? distance : -distance
+  return {
+    // Counted from 0, since a tab at rest would be at -0 otherwise
+    from: { ...REST, x: 0 - shift * progress, opacity: clamp(1 - progress / fade, 0, 1) },
+    to: { ...REST, x: 0 + shift * (1 - progress), opacity: clamp((progress - fade) / (1 - fade), 0, 1) },
+  }
 }
 
 function mixFrame(from: Frame, to: Frame, share: number): Frame {

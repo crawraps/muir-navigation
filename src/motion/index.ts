@@ -1,6 +1,6 @@
 export { motion } from './config/motion'
-export { cancelFrames, commitFrames, mixFrames, popFrames, previewFrames, pushFrames, REST, reducedFrames } from './lib/frames'
+export { cancelFrames, commitFrames, mixFrames, popFrames, previewFrames, pushFrames, REST, reducedFrames, tabFrames } from './lib/frames'
 export { mergeMotion } from './lib/merge-motion'
 export { runToEnd } from './lib/run-to-end'
-export type { BackEdge, Curve, Frame, Frames, MotionLevel, MotionOverrides, MotionStrength, NavigationMotion, Timing } from './model/types'
+export type { BackEdge, Curve, Frame, Frames, MotionLevel, MotionOverrides, MotionStrength, NavigationMotion, TabFrames, Timing } from './model/types'
 export { useMotionLevel } from './model/use-motion-level'

@@ -2,8 +2,8 @@ import { use, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cancelAnimation } from 'react-native-reanimated'
 import { type Scrub, useBackController } from '../../back'
 import { type MotionLevel, type NavigationMotion, runToEnd } from '../../motion'
+import { StackScopeContext } from '../../shared/scope'
 import { commitPreview, finishTransition, firstStack, nextStack, startPreview } from '../lib/next-stack'
-import { StackScopeContext } from './stack-scope'
 import type { StackRoute, StackState, Transition } from './types'
 
 export type StackModel = {

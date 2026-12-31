@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals'
-import { cancelFrames, commitFrames, mixFrames, motion, popFrames, previewFrames, pushFrames, reducedFrames } from '..'
+import { cancelFrames, commitFrames, mixFrames, motion, popFrames, previewFrames, pushFrames, reducedFrames, tabFrames } from '..'
 
 const rest = { x: 0, y: 0, scale: 1, opacity: 1 }
 
@@ -62,4 +62,24 @@ it('mixes two frames', () => {
 
 it('only crossfades when motion is reduced', () => {
   expect(reducedFrames(0.25)).toEqual({ top: { ...rest, opacity: 0.25 }, below: rest })
+})
+
+describe('tab', () => {
+  it('has the timing of the web', () => {
+    expect(motion.tab).toEqual({ timing: { duration: 135, curve: [0.2, 0, 0, 1] }, distance: 30, fade: 0.6 })
+  })
+
+  it('fades the old tab out, then the new one in, both moving away from it', () => {
+    expect(tabFrames(0, true, motion)).toEqual({ from: rest, to: { ...rest, x: 30, opacity: 0 } })
+    const middle = tabFrames(0.6, true, motion)
+    expect([middle.from.opacity, middle.to.opacity]).toEqual([0, 0])
+    expect(middle.from.x).toBeCloseTo(-18, 10)
+    expect(middle.to.x).toBeCloseTo(12, 10)
+    expect(tabFrames(1, true, motion)).toEqual({ from: { ...rest, x: -30, opacity: 0 }, to: rest })
+  })
+
+  it('mirrors when it goes back', () => {
+    expect(tabFrames(0, false, motion).to.x).toBe(-30)
+    expect(tabFrames(1, false, motion).from.x).toBe(30)
+  })
 })

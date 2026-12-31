@@ -4,7 +4,7 @@ import { router, usePreventRemove } from 'expo-router'
 import { renderRouter } from 'expo-router/testing-library'
 import { useState } from 'react'
 import { Text } from 'react-native'
-import { getAnimatedStyle } from 'react-native-reanimated'
+import { drag, find, isReachable, lookOf, push, rest, settle, wait } from '../../__tests__/support/app'
 import { finger, isListening, nativeBack, pressBack } from '../../__tests__/support/native-back'
 import { BackProvider } from '../../back'
 import { Stack, type StackProps } from '../../expo-router'
@@ -18,9 +18,6 @@ jest.mock('../../NativeBackGesture', () => ({
 
 // Without this it replaces Reanimated, and these tests are about how things move
 jest.mock('expo-router/build/testing-library/mocks.js', () => ({}))
-
-type Instance = NonNullable<ReturnType<typeof screen.queryByText>>
-type Style = { opacity: number; transform: Array<Record<string, number>> }
 
 function First() {
   const [count, setCount] = useState(0)
@@ -59,34 +56,6 @@ async function show(props: Omit<StackProps, 'children'> = {}) {
     'nested/inner': () => <Text>inner nested</Text>,
   })
 }
-
-const push = (href: string) => act(async () => router.push(href))
-const wait = (ms: number) =>
-  act(async () => {
-    jest.advanceTimersByTime(ms)
-  })
-const settle = () => wait(1000)
-/** Moves the finger and draws a frame. */
-async function drag(progress: number, y?: number) {
-  await finger.move(progress, y)
-  await wait(17)
-}
-/** Covered screens are hidden from screen readers, and so from plain queries. */
-const find = (text: string | RegExp) => screen.queryByText(text, { includeHiddenElements: true })
-const isReachable = (text: string | RegExp) => screen.queryByText(text) !== null
-
-/** The look of the screen a text is on. */
-function lookOf(text: string | RegExp) {
-  let instance: Instance | null = find(text)
-  while (instance && !('jestAnimatedStyle' in instance.props)) instance = instance.parent
-  if (!instance) throw new Error(`No screen shows ${text}`)
-  // Typed for the web, where it does nothing
-  const { opacity, transform } = (getAnimatedStyle as unknown as (component: Instance) => Style)(instance)
-  const { translateX, translateY, scale } = Object.assign({}, ...transform) as Record<string, number>
-  return { x: translateX, y: translateY, scale, opacity }
-}
-
-const rest = { x: 0, y: 0, scale: 1, opacity: 1 }
 
 beforeEach(() => {
   onPrevented.mockClear()
