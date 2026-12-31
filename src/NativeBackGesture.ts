@@ -2,6 +2,8 @@ import { type CodegenTypes, type TurboModule, TurboModuleRegistry } from 'react-
 
 export interface Spec extends TurboModule {
   setEnabled(enabled: boolean): void
+  /** Does what Android does with back on the first screen. */
+  leave(): void
   readonly onStart: CodegenTypes.EventEmitter<{ edge: string; progress: number; y: number }>
   readonly onProgress: CodegenTypes.EventEmitter<{ progress: number; y: number }>
   readonly onCancel: CodegenTypes.EventEmitter<void>

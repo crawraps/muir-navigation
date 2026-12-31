@@ -15,6 +15,7 @@ function emitter(name: keyof typeof listeners) {
 /** Stands in for the Android module. */
 export const nativeBack = {
   setEnabled: jest.fn<(enabled: boolean) => void>(),
+  leave: jest.fn<() => void>(),
   onStart: emitter('start'),
   onProgress: emitter('progress'),
   onCancel: emitter('cancel'),

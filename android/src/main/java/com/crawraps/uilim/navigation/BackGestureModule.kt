@@ -8,6 +8,7 @@ import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.bridge.WritableMap
+import com.facebook.react.modules.core.DefaultHardwareBackBtnHandler
 import java.lang.ref.WeakReference
 
 /**
@@ -47,6 +48,17 @@ class BackGestureModule(reactContext: ReactApplicationContext) :
 
   override fun setEnabled(enabled: Boolean) {
     UiThreadUtil.runOnUiThread { callback.isEnabled = enabled }
+  }
+
+  /** React Native would run this callback too, and JavaScript would be asked again. */
+  override fun leave() {
+    UiThreadUtil.runOnUiThread {
+      val wasEnabled = callback.isEnabled
+      callback.isEnabled = false
+      (reactApplicationContext.currentActivity as? DefaultHardwareBackBtnHandler)?.invokeDefaultOnBackPressed()
+      // Android may only have moved the app to the background
+      callback.isEnabled = wasEnabled
+    }
   }
 
   override fun onHostResume() = attach()

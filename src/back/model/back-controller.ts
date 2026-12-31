@@ -11,6 +11,8 @@ export type BackController = {
   /** Adds a navigator, or replaces what it said before. */
   update(id: string, navigator: Navigator): void
   remove(id: string): void
+  /** Adds what is asked when nothing else takes back; the latest one is. */
+  addExitGuard(guard: () => void): () => void
   start(event: BackStart): void
   move(event: BackMove): void
   cancel(): void
@@ -22,10 +24,11 @@ export type BackController = {
   canGoBackIn(layer: number, except?: string): boolean
 }
 
-/** Decides what takes back: the first target with something open, then the deepest navigator on screen, those in a modal before those under it. */
+/** Decides what takes back: the first target with something open, then the deepest navigator on screen, those in a modal before those under it, then the exit guard. */
 export function createBackController(): BackController {
   const listeners = new Set<() => void>()
   const navigators = new Map<string, Navigator>()
+  const exitGuards = new Set<() => void>()
   let targets: readonly BackTarget[] = []
   let gesture: Gesture | null = null
   let listening = false
@@ -38,7 +41,7 @@ export function createBackController(): BackController {
 
   function refresh() {
     const nextId = ready()[0]?.[0]
-    const next = openTarget() !== undefined || nextId !== undefined
+    const next = openTarget() !== undefined || nextId !== undefined || exitGuards.size > 0
     if (next === listening && nextId === topId) return
     listening = next
     topId = nextId
@@ -86,6 +89,14 @@ export function createBackController(): BackController {
       navigators.delete(id)
       refresh()
     },
+    addExitGuard(guard) {
+      exitGuards.add(guard)
+      refresh()
+      return () => {
+        exitGuards.delete(guard)
+        refresh()
+      }
+    },
     start(event) {
       controller.cancel()
       gesture = begin(event)
@@ -104,8 +115,10 @@ export function createBackController(): BackController {
       if (finished) return finished.finish()
 
       const target = openTarget()
-      if (target) target.closeTop()
-      else topNavigator()?.back()
+      if (target) return target.closeTop()
+      const navigator = topNavigator()
+      if (navigator) navigator.back()
+      else [...exitGuards].at(-1)?.()
     },
     backIn(layer) {
       const navigator = readyIn(layer)[0]?.[1]
