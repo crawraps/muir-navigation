@@ -1,6 +1,6 @@
 {
   "name": "@uilim/navigation",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A stack, tabs and modal routes for Expo Router with Reanimated transitions that follow your finger when going back, including Android's back gesture",
   "keywords": [
     "react-native",
