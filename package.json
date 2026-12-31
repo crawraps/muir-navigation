@@ -1,12 +1,14 @@
 {
   "name": "@uilim/navigation",
   "version": "0.0.0",
-  "description": "A stack for Expo Router with Reanimated transitions that follow your finger when going back, including Android's back gesture",
+  "description": "A stack, tabs and modal routes for Expo Router with Reanimated transitions that follow your finger when going back, including Android's back gesture",
   "keywords": [
     "react-native",
     "expo-router",
     "navigation",
     "stack",
+    "tabs",
+    "modal",
     "predictive-back",
     "reanimated",
     "ios",
@@ -41,6 +43,7 @@
     "src",
     "lib",
     "android",
+    "skills",
     "!android/build",
     "!android/generated",
     "!**/__tests__",

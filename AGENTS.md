@@ -6,9 +6,13 @@
 - Never publish to npm or create a repository on GitHub. Both are the maintainer's step.
 - React, React Native and every native package are peer dependencies. Never add one to `dependencies`.
 - Every animation and gesture uses Reanimated and Gesture Handler. Never use `Animated`, `LayoutAnimation`, `PanResponder` or another animation library.
+- Private files of Expo Router are imported in `src/expo-router/lib/router-contexts.ts` only.
+- Layouts decide where things are drawn. The library has no props for a bar or for the place of a modal.
 - Only `src/index.ts` and the entry points in `exports` are public. Each prop there has a doc comment.
 - Every length is in density-independent pixels.
 - Every user-visible change gets a changeset: `bun run changeset`.
+
+`skills/navigation/SKILL.md` ships with the package, for agents that use it in an app. Update it with the API.
 
 `docs/design.md` holds the scope, the public API and the decisions. Update it when they change.
 
