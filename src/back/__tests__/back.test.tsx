@@ -4,6 +4,7 @@ import { useEffect, useId } from 'react'
 import { finger, isListening, nativeBack, pressBack } from '../../__tests__/support/native-back'
 import { BackProvider, type BackTarget, type Navigator, useBackController } from '..'
 import { shouldFinish } from '../lib/should-finish'
+import { createBackController } from '../model/back-controller'
 
 jest.mock('../../NativeBackGesture', () => ({
   __esModule: true,
@@ -34,7 +35,7 @@ function createTarget(size: number, withPreview = true) {
 
 function createNavigator(canGoBack = true) {
   const scrub = { progress: jest.fn(), commit: jest.fn(), cancel: jest.fn() }
-  const navigator = { depth: 0, active: true, canGoBack, back: jest.fn(), preview: jest.fn(() => scrub) } satisfies Navigator
+  const navigator = { layer: 0, depth: 0, active: true, canGoBack, back: jest.fn(), preview: jest.fn(() => scrub) } satisfies Navigator
   return { navigator, scrub }
 }
 
@@ -91,6 +92,15 @@ describe('order', () => {
     await pressBack()
     expect(child.back).toHaveBeenCalledTimes(1)
     for (const other of [parent, hidden, first]) expect(other.back).not.toHaveBeenCalled()
+  })
+
+  it('asks what is in a modal before anything under it', async () => {
+    const page = { ...createNavigator().navigator, depth: 5 }
+    const modal = { ...createNavigator().navigator, layer: 1 }
+    await show([], page, modal)
+    await pressBack()
+    expect(modal.back).toHaveBeenCalledTimes(1)
+    expect(page.back).not.toHaveBeenCalled()
   })
 })
 
@@ -178,5 +188,32 @@ describe('letting go of the pan on iOS', () => {
     [300, -600, false],
   ])('at %d px and %d px/s', (distance, velocity, finishes) => {
     expect(shouldFinish(distance, velocity, 400)).toBe(finishes)
+  })
+})
+
+describe('one layer', () => {
+  it('goes back in its deepest navigator only', () => {
+    const controller = createBackController()
+    const [page, modal, step] = [createNavigator().navigator, createNavigator().navigator, createNavigator().navigator]
+    controller.update('page', page)
+    controller.update('modal', { ...modal, layer: 1 })
+    expect(controller.canGoBackIn(1, 'modal')).toBe(false)
+    controller.update('step', { ...step, layer: 1, depth: 1 })
+    expect(controller.canGoBackIn(1, 'modal')).toBe(true)
+    expect(controller.backIn(1)).toBe(true)
+    expect(step.back).toHaveBeenCalledTimes(1)
+    expect(controller.backIn(2)).toBe(false)
+    for (const other of [page, modal]) expect(other.back).not.toHaveBeenCalled()
+  })
+
+  it('tells when another navigator would take back', () => {
+    const controller = createBackController()
+    const listener = jest.fn()
+    controller.subscribe(listener)
+    controller.update('page', createNavigator().navigator)
+    controller.update('page', createNavigator().navigator)
+    expect(listener).toHaveBeenCalledTimes(1)
+    controller.update('step', { ...createNavigator().navigator, depth: 1 })
+    expect(listener).toHaveBeenCalledTimes(2)
   })
 })

@@ -35,7 +35,7 @@ export function TabsView({ routes, activeKey, tabs, canGoBack, back, layout: Lay
   useLayoutEffect(() => () => controller?.remove(id), [controller, id])
   // Again after every render, so that back always sees the tabs as they are
   useLayoutEffect(() => {
-    controller?.update(id, { depth, active, canGoBack, back, preview: () => null })
+    controller?.update(id, { layer, depth, active, canGoBack, back, preview: () => null })
   })
 
   return (

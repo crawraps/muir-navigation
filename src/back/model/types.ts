@@ -29,6 +29,8 @@ export type Scrub = {
 }
 
 export type Navigator = {
+  /** 0 for the page, more for what is in a modal. The higher one goes first. */
+  layer: number
   /** How many navigators it sits in. */
   depth: number
   /** Whether its screen is the one the person sees. */

@@ -5,6 +5,7 @@ type Gesture = { startY: number; scrub: Scrub | null; finish(): void }
 export type BackController = {
   /** Whether anything here would take back. */
   isListening(): boolean
+  /** Calls the listener when that changes, or when another navigator would go back. */
   subscribe(listener: () => void): () => void
   setTargets(targets: readonly BackTarget[]): () => void
   /** Adds a navigator, or replaces what it said before. */
@@ -15,23 +16,32 @@ export type BackController = {
   cancel(): void
   /** Back was pressed, or the gesture finished. */
   back(): void
+  /** Goes back in the deepest navigator of one layer, and tells whether there was one. */
+  backIn(layer: number): boolean
+  /** Whether a navigator of this layer could go back, other than the one with the ID `except`. */
+  canGoBackIn(layer: number, except?: string): boolean
 }
 
-/** Decides what takes back: the first target with something open, then the deepest navigator on screen. */
+/** Decides what takes back: the first target with something open, then the deepest navigator on screen, those in a modal before those under it. */
 export function createBackController(): BackController {
   const listeners = new Set<() => void>()
   const navigators = new Map<string, Navigator>()
   let targets: readonly BackTarget[] = []
   let gesture: Gesture | null = null
   let listening = false
+  let topId: string | undefined
 
   const openTarget = () => targets.find(target => target.size > 0)
-  const topNavigator = () => [...navigators.values()].filter(({ active, canGoBack }) => active && canGoBack).sort((a, b) => b.depth - a.depth)[0]
+  const ready = () => [...navigators].filter(([, { active, canGoBack }]) => active && canGoBack).sort(([, a], [, b]) => b.layer - a.layer || b.depth - a.depth)
+  const readyIn = (layer: number) => ready().filter(([, navigator]) => navigator.layer === layer)
+  const topNavigator = () => ready()[0]?.[1]
 
   function refresh() {
-    const next = openTarget() !== undefined || topNavigator() !== undefined
-    if (next === listening) return
+    const nextId = ready()[0]?.[0]
+    const next = openTarget() !== undefined || nextId !== undefined
+    if (next === listening && nextId === topId) return
     listening = next
+    topId = nextId
     for (const listener of listeners) listener()
   }
 
@@ -97,6 +107,12 @@ export function createBackController(): BackController {
       if (target) target.closeTop()
       else topNavigator()?.back()
     },
+    backIn(layer) {
+      const navigator = readyIn(layer)[0]?.[1]
+      navigator?.back()
+      return navigator !== undefined
+    },
+    canGoBackIn: (layer, except) => readyIn(layer).some(([id]) => id !== except),
   }
   return controller
 }

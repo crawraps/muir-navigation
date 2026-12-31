@@ -1,4 +1,5 @@
 import { type ComponentType, use, useId, useLayoutEffect, useState } from 'react'
+import { useBackController } from '../../back'
 import { type ModalEntry, ModalRegistryContext } from '../../shared/modals'
 import { StackScopeContext } from '../../shared/scope'
 import type { ModalFrameProps } from '../model/types'
@@ -30,23 +31,46 @@ export function ModalOutlet({ frame: Frame }: ModalOutletProps) {
 
   useLayoutEffect(() => registry?.setOutlet(id, { layer, depth, active }), [registry, id, layer, depth, active])
 
-  return entries.map(entry => (
+  return entries.map(entry => <ModalHost entry={entry} frame={Frame} key={entry.id} onClosed={() => registry?.finish(entry.id)} />)
+}
+
+type ModalHostProps = ModalOutletProps & { entry: ModalEntry; onClosed(): void }
+
+function ModalHost({ entry: { session, open, layer }, frame: Frame, onClosed }: ModalHostProps) {
+  const controller = useBackController()
+  const id = useId()
+  const [hasSteps, setHasSteps] = useState(false)
+
+  useLayoutEffect(() => {
+    if (!controller) return
+    const unsubscribe = controller.subscribe(() => setHasSteps(controller.canGoBackIn(layer, id)))
+    return () => {
+      unsubscribe()
+      controller.remove(id)
+    }
+  }, [controller, id, layer])
+
+  // The last to go back in its layer, after the navigators in its screens
+  useLayoutEffect(() => {
+    controller?.update(id, { layer, depth: 0, active: open, canGoBack: true, back: session.pop, preview: () => null })
+  })
+
+  return (
     <Frame
-      backCloses={entry.session.routes.length === 1 && !entry.session.guarded}
-      dismissible={!entry.session.guarded}
-      key={entry.id}
+      backCloses={session.routes.length === 1 && !session.guarded && !hasSteps}
+      dismissible={!session.guarded}
       onBack={() => {
-        if (entry.open) entry.session.pop()
+        if (open) controller?.backIn(layer)
       }}
-      onClosed={() => registry?.finish(entry.id)}
+      onClosed={onClosed}
       onDismiss={() => {
-        if (entry.open && !entry.session.guarded) entry.session.popAll()
+        if (open && !session.guarded) session.popAll()
       }}
-      open={entry.open}
+      open={open}
     >
-      <ModalContent layer={entry.layer} open={entry.open} session={entry.session} />
+      <ModalContent layer={layer} open={open} session={session} />
     </Frame>
-  ))
+  )
 }
 
 function isSame(a: readonly ModalEntry[], b: readonly ModalEntry[]): boolean {

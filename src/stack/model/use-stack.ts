@@ -49,7 +49,7 @@ export function useStack({ routes, motion, level, pop, isGuarded }: StackModel):
   })
 
   const controller = useBackController()
-  const { depth, active } = use(StackScopeContext)
+  const { layer, depth, active } = use(StackScopeContext)
   const id = useId()
   const top = routes.at(-1)
 
@@ -59,6 +59,7 @@ export function useStack({ routes, motion, level, pop, isGuarded }: StackModel):
   useLayoutEffect(() => {
     if (!top) return
     controller?.update(id, {
+      layer,
       depth,
       active,
       canGoBack: routes.length > 1,
