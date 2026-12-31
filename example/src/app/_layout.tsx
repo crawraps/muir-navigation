@@ -1,5 +1,5 @@
-import { BackProvider } from '@muir/navigation'
-import { Stack } from '@muir/navigation/expo-router'
+import { BackProvider } from '@uilim/navigation'
+import { Stack } from '@uilim/navigation/expo-router'
 import type { ReactNode } from 'react'
 import { StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

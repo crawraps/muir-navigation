@@ -1,5 +1,5 @@
 {
-  "name": "@muir/navigation-example",
+  "name": "@uilim/navigation-example",
   "version": "0.0.0",
   "private": true,
   "main": "expo-router/entry",

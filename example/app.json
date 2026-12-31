@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Muir Navigation",
-    "slug": "muir-navigation-example",
-    "scheme": "muirnavigation",
+    "name": "Uilim Navigation",
+    "slug": "uilim-navigation-example",
+    "scheme": "uilimnavigation",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.crawraps.muir.navigation.example" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.crawraps.uilim.navigation.example" },
     "android": {
-      "package": "com.crawraps.muir.navigation.example",
+      "package": "com.crawraps.uilim.navigation.example",
       "predictiveBackGestureEnabled": true,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",

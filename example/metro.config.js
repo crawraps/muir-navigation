@@ -13,7 +13,7 @@ const root = path.resolve(__dirname, '..')
 const config = withMetroConfig(getDefaultConfig(__dirname), {
   root,
   dirname: __dirname,
-  conditions: ['muir-navigation-source'],
+  conditions: ['uilim-navigation-source'],
 })
 
 module.exports = config

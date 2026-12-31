@@ -1,4 +1,4 @@
-ext.MuirNavigation = [
+ext.UilimNavigation = [
   minSdkVersion: 24,
   compileSdkVersion: 36
 ]
@@ -8,7 +8,7 @@ ext.getExtOrDefault = { prop ->
     return rootProject.ext.get(prop)
   }
 
-  return MuirNavigation[prop]
+  return UilimNavigation[prop]
 }
 
 
@@ -22,7 +22,7 @@ if (project.extensions.findByName("kotlin") == null) {
 apply plugin: "com.facebook.react"
 
 android {
-  namespace "com.crawraps.muir.navigation"
+  namespace "com.crawraps.uilim.navigation"
 
   compileSdkVersion getExtOrDefault("compileSdkVersion")
 

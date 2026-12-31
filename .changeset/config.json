@@ -5,5 +5,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@muir/navigation-example"]
+  "ignore": ["@uilim/navigation-example"]
 }

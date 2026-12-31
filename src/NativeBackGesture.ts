@@ -10,4 +10,4 @@ export interface Spec extends TurboModule {
 }
 
 /** Android's back gesture; `null` on iOS, which has no native part. */
-export default TurboModuleRegistry.get<Spec>('MuirBackGesture')
+export default TurboModuleRegistry.get<Spec>('UilimBackGesture')

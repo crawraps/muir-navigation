@@ -1,6 +1,6 @@
 {
-  "name": "@muir/navigation",
-  "version": "0.1.0",
+  "name": "@uilim/navigation",
+  "version": "0.0.0",
   "description": "A stack for Expo Router with Reanimated transitions that follow your finger when going back, including Android's back gesture",
   "keywords": [
     "react-native",
@@ -16,22 +16,22 @@
   "author": "crawraps (https://github.com/crawraps)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/crawraps/muir-navigation.git"
+    "url": "git+https://github.com/crawraps/uilim-navigation.git"
   },
-  "bugs": "https://github.com/crawraps/muir-navigation/issues",
-  "homepage": "https://github.com/crawraps/muir-navigation#readme",
+  "bugs": "https://github.com/crawraps/uilim-navigation/issues",
+  "homepage": "https://github.com/crawraps/uilim-navigation#readme",
   "type": "module",
   "sideEffects": false,
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
     ".": {
-      "muir-navigation-source": "./src/index.ts",
+      "uilim-navigation-source": "./src/index.ts",
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
     "./expo-router": {
-      "muir-navigation-source": "./src/expo-router/index.ts",
+      "uilim-navigation-source": "./src/expo-router/index.ts",
       "types": "./lib/typescript/src/expo-router/index.d.ts",
       "default": "./lib/module/expo-router/index.js"
     },
@@ -50,6 +50,7 @@
     "access": "public"
   },
   "workspaces": [
+    ".",
     "example"
   ],
   "packageManager": "bun@1.4.2",
@@ -62,11 +63,10 @@
     "lint:fix": "biome check --write",
     "test": "jest",
     "check": "bun run typecheck && bun run lint && bun run test && bun run build && publint --strict",
-    "changeset": "changeset",
-    "release": "bun run check && changeset publish"
+    "changeset": "changeset"
   },
   "peerDependencies": {
-    "expo-router": ">=58.1.0",
+    "expo-router": ">=58.1.0 <59",
     "react": ">=19.3.0",
     "react-native": ">=0.88.0",
     "react-native-gesture-handler": ">=3.3.0",
@@ -124,11 +124,11 @@
     ]
   },
   "codegenConfig": {
-    "name": "MuirNavigationSpec",
+    "name": "UilimNavigationSpec",
     "type": "modules",
     "jsSrcsDir": "src",
     "android": {
-      "javaPackageName": "com.crawraps.muir.navigation"
+      "javaPackageName": "com.crawraps.uilim.navigation"
     }
   },
   "jest": {
@@ -137,7 +137,7 @@
       "customExportConditions": [
         "require",
         "react-native",
-        "muir-navigation-source"
+        "uilim-navigation-source"
       ]
     },
     "setupFiles": [

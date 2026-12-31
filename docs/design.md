@@ -1,4 +1,4 @@
-# @muir/navigation: design
+# @uilim/navigation: design
 
 A stack and tabs for Expo Router whose transitions run on Reanimated and follow the finger when going back, including Android's back gesture.
 
@@ -8,14 +8,14 @@ Expo Router's own `Stack` shows no preview during Android's back gesture, and it
 
 In: drawing screens, transitions, back gestures on both platforms, the order in which things receive back.
 
-Out: routes, links and history, which belong to the router; headers and tab bars, which the app draws; sheets and dialogs, which the app passes in. It does not depend on `@muir/ui`.
+Out: routes, links and history, which belong to the router; headers and tab bars, which the app draws; sheets and dialogs, which the app passes in. It does not depend on `@uilim/ui`.
 
 ## Entry points
 
 | Import | Holds | Extra peers |
 | --- | --- | --- |
-| `@muir/navigation` | Motion values and types, `BackProvider`, `useExitGuard` | None |
-| `@muir/navigation/expo-router` | `Stack`, `Tabs` | `expo-router` 58 up |
+| `@uilim/navigation` | Motion values and types, `BackProvider`, `useExitGuard` | None |
+| `@uilim/navigation/expo-router` | `Stack`, `Tabs` | `expo-router` 58 up |
 
 Required peers: `react`, `react-native`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-screens`.
 
@@ -80,7 +80,7 @@ type ModalFrameProps = {
 function useExitGuard(onExit: (leave: () => void) => void): void
 ```
 
-`BackTarget` has the same shape as `modalStack` in `@muir/ui`, so the two fit without knowing each other.
+`BackTarget` has the same shape as `modalStack` in `@uilim/ui`, so the two fit without knowing each other.
 
 ## Behaviour
 

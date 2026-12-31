@@ -2,12 +2,12 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "@muir/navigation": ["./src/index.ts"],
-      "@muir/navigation/expo-router": ["./src/expo-router/index.ts"]
+      "@uilim/navigation": ["./src/index.ts"],
+      "@uilim/navigation/expo-router": ["./src/expo-router/index.ts"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
-    "customConditions": ["muir-navigation-source", "react-native-strict-api"],
+    "customConditions": ["uilim-navigation-source", "react-native-strict-api"],
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",

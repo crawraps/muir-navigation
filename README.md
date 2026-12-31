@@ -1,4 +1,4 @@
-# @muir/navigation
+# @uilim/navigation
 
 A stack for Expo Router with Reanimated transitions that follow your finger when going back, including Android's back gesture.
 
@@ -9,7 +9,7 @@ Works with Expo Router 58 and React Native 0.88 and up.
 ## Install
 
 ```sh
-npx expo install @muir/navigation react-native-reanimated react-native-worklets react-native-gesture-handler react-native-screens
+npx expo install @uilim/navigation react-native-reanimated react-native-worklets react-native-gesture-handler react-native-screens
 ```
 
 Turn on Android's back gesture in the app config, then build the app again. It does not work in Expo Go.
@@ -22,8 +22,8 @@ Turn on Android's back gesture in the app config, then build the app again. It d
 
 ```tsx
 // app/_layout.tsx
-import { BackProvider } from '@muir/navigation'
-import { Stack } from '@muir/navigation/expo-router'
+import { BackProvider } from '@uilim/navigation'
+import { Stack } from '@uilim/navigation/expo-router'
 
 export default function Layout() {
   return (

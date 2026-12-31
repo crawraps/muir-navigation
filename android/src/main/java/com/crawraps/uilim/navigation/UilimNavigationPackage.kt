@@ -1,4 +1,4 @@
-package com.crawraps.muir.navigation
+package com.crawraps.uilim.navigation
 
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
@@ -6,7 +6,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 
-class MuirNavigationPackage : BaseReactPackage() {
+class UilimNavigationPackage : BaseReactPackage() {
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {
     return if (name == BackGestureModule.NAME) {
       BackGestureModule(reactContext)
