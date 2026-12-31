@@ -4,7 +4,8 @@ import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Text } from 'react-native'
 import { find, isReachable, lookOf, push, settle, wait } from '../../__tests__/support/app'
-import { closed, frames, isIn, type ModalAppOptions, showModalApp, showTabsOutlet } from '../../__tests__/support/modal-app'
+import { closed, frames, isIn, type ModalAppOptions, selectTab, showModalApp, showTabsOutlet } from '../../__tests__/support/modal-app'
+import { isListening, pressBack } from '../../__tests__/support/native-back'
 
 jest.mock('../../NativeBackGesture', () => ({
   __esModule: true,
@@ -175,4 +176,78 @@ describe('several modals', () => {
     await push('/about')
     expect(isIn('tabs', 'about')).toBe(true)
   })
+})
+
+describe('a modal of a stack inside the tabs', () => {
+  async function openFilter(options: ModalAppOptions = {}) {
+    await show(options)
+    await push('/search')
+    await settle()
+    await push('/search/filter')
+    await settle()
+  }
+
+  it.each(['both', 'page'] as const)('closes while another tab is open, and opens again with its own (%s)', async outlets => {
+    const name = outlets === 'both' ? 'tabs' : 'page'
+    await openFilter({ outlets })
+    expect(isIn(name, 'filter')).toBe(true)
+    await selectTab('index')
+    await settle()
+    expect(frames[name]?.open).toBe(false)
+    await closed(name)
+    await selectTab('search')
+    await settle()
+    expect(app.getPathname()).toBe('/search/filter')
+    expect(frames[name]?.open).toBe(true)
+    expect(isIn(name, 'filter')).toBe(true)
+  })
+
+  it.each(['both', 'page'] as const)('leaves a screen that covers its stack alone (%s)', async outlets => {
+    const name = outlets === 'both' ? 'tabs' : 'page'
+    await openFilter({ outlets })
+    await push('/about')
+    await settle()
+    expect(frames[name]?.open).toBe(false)
+    await pressBack()
+    await settle()
+    expect(app.getPathname()).toBe('/search/filter')
+    expect(frames[name]?.open).toBe(true)
+  })
+
+  it('stays a card, with its state, when there is no outlet', async () => {
+    const renderFilter = () => <Item />
+    app = await showModalApp({ outlets: 'none', routes: { '(tabs)/search/filter': renderFilter } })
+    await push('/search')
+    await push('/search/filter')
+    await settle()
+    await fireEvent.press(screen.getByText('item 0'))
+    await selectTab('index')
+    await settle()
+    expect(find('item 1')).not.toBeNull()
+    await selectTab('search')
+    await settle()
+    expect(isReachable('item 1')).toBe(true)
+  })
+})
+
+it('closes along with the modal its stack is in', async () => {
+  await show({ outlets: 'page' })
+  await push('/wizard')
+  await push('/wizard/help')
+  await settle()
+  expect(isReachable('help')).toBe(true)
+  await act(async () => router.dismissTo('/'))
+  expect(frames.page?.open).toBe(false)
+  expect(isListening()).toBe(false)
+})
+
+it('works in strict mode', async () => {
+  await show({ strict: true })
+  await push('/item/1')
+  expect(isIn('tabs', /item/)).toBe(true)
+  await pressBack()
+  expect(frames.tabs?.open).toBe(false)
+  await closed('tabs')
+  await push('/other')
+  expect(isIn('tabs', 'other')).toBe(true)
 })

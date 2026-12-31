@@ -145,6 +145,15 @@ describe('backCloses', () => {
     expect(frames.tabs?.backCloses).toBe(false)
   })
 
+  it('is not for a link to a later step', async () => {
+    app = await showModalApp({ initialUrl: '/wizard/two' })
+    expect(isIn('tabs', 'step two')).toBe(true)
+    expect(frames.tabs?.backCloses).toBe(false)
+    await goBack()
+    expect(app.getPathname()).toBe('/wizard')
+    expect(frames.tabs).toMatchObject({ open: true, backCloses: true })
+  })
+
   it('does not change while the modal closes', async () => {
     await show(['/item/1'])
     await goBack()

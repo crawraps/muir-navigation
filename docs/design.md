@@ -122,7 +122,8 @@ function useExitGuard(onExit: (leave: () => void) => void): void
 ## Modal routes
 
 - **What opens in a modal:** the first screen of a stack with `presentation: 'modal'`, and every screen after it in that stack. A stack's first screen is never one, since nothing would be under it. So a link straight to a modal needs `unstable_settings.anchor`, or it opens as a card.
-- **Where:** in the deepest `ModalOutlet` on a visible screen. It stays there until it has closed. If that outlet goes away, the modal moves to the next best one, or becomes a card, and its screens mount anew.
+- **Where:** in the deepest `ModalOutlet` on a visible screen. It stays there until it has closed. If that outlet goes away, the modal moves to the next best one, or becomes a card, and its screens mount anew. A navigator inside it starts over at its first screen, since Expo Router forgets one that is gone for a moment.
+- A stack inside a tab or another screen has its modals open only while it is on screen itself. They close when another tab or screen covers it, and open again, mounted anew, when it returns.
 - One frame per stack: a second modal takes the place of the first in it, with a short fade. The covered one keeps its state.
 - A frame stays mounted while it closes, with what it last showed, until it calls `onClosed`.
 - **Layers.** The page is layer 0. What is in a modal is one layer above the stack it belongs to and above every modal open before it. Back looks at the highest layer first, and the frame's `onBack` goes back in that layer: a step inside the modal, then the modal itself.

@@ -1,8 +1,8 @@
 import { act, screen, within } from '@testing-library/react-native'
 import { renderRouter } from 'expo-router/testing-library'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, StrictMode, useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
-import { ModalOutlet } from '../..'
+import { ModalOutlet, type TabsState, useTabs } from '../..'
 import { BackProvider, type BackTarget } from '../../back'
 import { Stack, Tabs } from '../../expo-router'
 import type { ModalFrameProps } from '../../modal'
@@ -29,11 +29,16 @@ function TestFrame({ name, ...props }: ModalFrameProps & { name: FrameName }) {
   return <View testID={`${name} frame`}>{props.children}</View>
 }
 
+let tabs: TabsState
+/** A press on a tab in the bar. */
+export const selectTab = (name: string) => act(async () => tabs.select(name))
+
 export let showTabsOutlet: (shown: boolean) => void
 
 function TabsLayout({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(true)
   showTabsOutlet = setShown
+  tabs = useTabs()
   return (
     <View>
       {children}
@@ -43,6 +48,7 @@ function TabsLayout({ children }: { children: ReactNode }) {
 }
 
 function PlainLayout({ children }: { children: ReactNode }) {
+  tabs = useTabs()
   return <View>{children}</View>
 }
 
@@ -52,12 +58,13 @@ export type ModalAppOptions = {
   outlets?: 'both' | 'page' | 'none'
   backProvider?: boolean
   targets?: readonly BackTarget[]
+  strict?: boolean
   /** More screens, or others in place of these. */
   routes?: Extract<Routes, Record<string, unknown>>
 }
 
 /** Tabs with an outlet in their layout, beside another outlet for the whole page. */
-export async function showModalApp({ initialUrl = '/', anchor = true, outlets = 'both', backProvider = true, targets, routes = {} }: ModalAppOptions = {}) {
+export async function showModalApp({ initialUrl = '/', anchor = true, outlets = 'both', backProvider = true, targets, strict = false, routes = {} }: ModalAppOptions = {}) {
   Object.assign(frames, { tabs: null, page: null, mounts: 0 })
 
   const page = (
@@ -72,22 +79,36 @@ export async function showModalApp({ initialUrl = '/', anchor = true, outlets = 
       {outlets !== 'none' && <ModalOutlet frame={Frame.page} />}
     </>
   )
-  const renderLayout = () => (backProvider ? <BackProvider targets={targets}>{page}</BackProvider> : page)
+  const app = backProvider ? <BackProvider targets={targets}>{page}</BackProvider> : page
+  const renderLayout = () => (strict ? <StrictMode>{app}</StrictMode> : app)
 
   return renderRouter(
     {
       _layout: anchor ? { default: renderLayout, unstable_settings: { anchor: '(tabs)' } } : renderLayout,
       '(tabs)/_layout': () => <Tabs layout={outlets === 'both' ? TabsLayout : PlainLayout} />,
       '(tabs)/index': () => <Text>home</Text>,
-      '(tabs)/search/_layout': () => <Stack />,
+      '(tabs)/search/_layout': () => (
+        <Stack>
+          <Stack.Screen name='filter' options={{ presentation: 'modal' }} />
+        </Stack>
+      ),
       '(tabs)/search/index': () => <Text>search</Text>,
+      '(tabs)/search/filter': () => <Text>filter</Text>,
       '(tabs)/search/more': () => <Text>more</Text>,
       about: () => <Text>about</Text>,
       'item/[id]': () => <Text>item</Text>,
       other: () => <Text>other</Text>,
       loose: () => <Text>loose</Text>,
       guarded: () => <Text>guarded</Text>,
-      'wizard/_layout': () => <Stack />,
+      'wizard/_layout': {
+        default: () => (
+          <Stack>
+            <Stack.Screen name='help' options={{ presentation: 'modal' }} />
+          </Stack>
+        ),
+        unstable_settings: { anchor: 'index' },
+      },
+      'wizard/help': () => <Text>help</Text>,
       'wizard/index': () => <Text>step one</Text>,
       'wizard/two': () => <Text>step two</Text>,
       ...routes,

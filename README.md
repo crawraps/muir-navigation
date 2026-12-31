@@ -158,6 +158,8 @@ export function Frame({ open, dismissible, onDismiss, onClosed, children }: Moda
 - Without an outlet, or without the `anchor` on a direct link, the screen opens as a card.
 - A screen you push from a modal opens in the same frame. Back returns to the one before, and `onDismiss` closes them all.
 - **A navigator inside a modal needs a height.** Give the frame one, as above, or put a view with a height around the navigator. Plain screens can be as tall as their content.
+- Keep an outlet at the same place in the tree when the window changes size. If it goes away, an open modal moves to another outlet and loses its state, including the step a navigator inside it was on.
+- A modal of a stack inside a tab closes while another tab or screen covers that stack, and opens again without its state when you return.
 - `dismissible` is `false` while a screen in the frame uses `usePreventRemove`.
 
 ### Frames that take back themselves

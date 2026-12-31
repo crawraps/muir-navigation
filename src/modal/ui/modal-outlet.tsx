@@ -43,7 +43,10 @@ function ModalHost({ entry: { session, open, layer }, frame: Frame, onClosed }: 
 
   useLayoutEffect(() => {
     if (!controller) return
-    const unsubscribe = controller.subscribe(() => setHasSteps(controller.canGoBackIn(layer, id)))
+    const update = () => setHasSteps(controller.canGoBackIn(layer, id))
+    const unsubscribe = controller.subscribe(update)
+    // The navigators inside have registered already
+    update()
     return () => {
       unsubscribe()
       controller.remove(id)

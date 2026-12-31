@@ -47,7 +47,8 @@ Open it with `router.push`, close it with `router.back()`. Screens pushed from a
 
 - **A navigator inside a modal has no height of its own.** Give the frame a height, or wrap the navigator in its `_layout` in a `View` with one. An empty sheet is the sign of this.
 - Guard with `usePreventRemove` in the screen. Back then runs its callback, and `dismissible` turns `false`.
-- When the outlet's layout is rebuilt, the modal moves to another outlet and its screens mount anew. Keep the outlet at the same place in the tree across window sizes.
+- When the outlet's layout is rebuilt, the modal moves to another outlet and its screens mount anew: state is lost, and steps start over. Keep the outlet at the same place in the tree across window sizes.
+- Put a modal that must survive a change of tab in the root stack. One in a tab's own stack closes with the tab, and mounts anew when the tab returns.
 
 ### The frame
 
